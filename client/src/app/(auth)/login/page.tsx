@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { AuthInput } from "@/components/auth/AuthInput";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { ApiClientError, apiRequest } from "@/lib/api";
 import { loginSchema } from "@/lib/validation/auth";
 import type { AuthUser } from "@/types/auth";
@@ -43,64 +43,74 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
-        <p className="mt-1 text-sm text-slate-600">Sign in to your Hours account</p>
+    <AuthShell
+      title="Log in"
+      subtitle="Enter your email and password to securely access your account and manage your services."
+      backHref="/"
+      backLabel="Back to home"
+    >
+      {error ? (
+        <div
+          role="alert"
+          className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700"
+        >
+          {error}
+        </div>
+      ) : null}
 
-        {error ? (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-            {error}
-          </div>
-        ) : null}
+      <form onSubmit={handleSubmit} className="space-y-3.5">
+        <AuthInput
+          label="Email address"
+          icon="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Email address"
+          required
+        />
+        <AuthInput
+          label="Password"
+          icon="lock"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Password"
+          required
+        />
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <Input
-            label="Email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            required
-          />
-          <Input
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            required
-          />
-
-          <div className="flex items-center justify-between text-sm">
-            <label className="flex items-center gap-2 text-slate-600">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-              />
-              Remember me
-            </label>
-            <Link href="/forgot-password" className="font-medium text-indigo-600 hover:text-indigo-500">
-              Forgot password?
-            </Link>
-          </div>
-
-          <Button type="submit" loading={loading} className="w-full">
-            Sign in
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-semibold text-indigo-600 hover:text-indigo-500">
-            Create one
+        <div className="flex items-center justify-between px-1 pt-1 text-xs">
+          <label className="flex cursor-pointer items-center gap-2 text-slate-600">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-[#2EAB6F] focus:ring-[#2EAB6F]"
+            />
+            Remember me
+          </label>
+          <Link href="/forgot-password" className="font-medium text-slate-600 hover:text-[#2EAB6F]">
+            Forgot Password
           </Link>
-        </p>
-      </div>
-    </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#2EAB6F] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#25945f] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? "Signing in..." : "Login"}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-xs text-slate-500">
+        Don&apos;t have an account?{" "}
+        <Link href="/register" className="font-semibold text-[#2EAB6F] hover:underline">
+          Sign Up here
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

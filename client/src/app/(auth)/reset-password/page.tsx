@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { AuthInput } from "@/components/auth/AuthInput";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { ApiClientError, apiRequest } from "@/lib/api";
 
 export default function ResetPasswordPage() {
@@ -33,45 +33,57 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Choose a new password</h1>
-        <p className="mt-1 text-sm text-slate-600">Paste your reset token and set a new password.</p>
+    <AuthShell
+      title="Reset Password"
+      subtitle="Enter your reset token and choose a new password to secure your account."
+      backHref="/forgot-password"
+      backLabel="Back to forgot password"
+    >
+      {error ? (
+        <div
+          role="alert"
+          className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700"
+        >
+          {error}
+        </div>
+      ) : null}
 
-        {error ? (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-            {error}
-          </div>
-        ) : null}
+      <form onSubmit={handleSubmit} className="space-y-3.5">
+        <AuthInput
+          label="Reset token"
+          icon="key"
+          type="text"
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+          placeholder="Reset token"
+          required
+        />
+        <AuthInput
+          label="New password"
+          icon="lock"
+          type="password"
+          autoComplete="new-password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          placeholder="New password"
+          required
+        />
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <Input
-            label="Reset token"
-            type="text"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder="Paste reset token"
-            required
-          />
-          <Input
-            label="New password"
-            type="password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="At least 8 chars, upper, lower & number"
-            required
-          />
-          <Button type="submit" loading={loading} className="w-full">
-            Reset password
-          </Button>
-        </form>
+        <button
+          type="submit"
+          disabled={loading}
+          className="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#2EAB6F] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#25945f] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? "Updating..." : "Reset Password"}
+        </button>
+      </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          <Link href="/login" className="font-semibold text-indigo-600 hover:text-indigo-500">
-            Back to sign in
-          </Link>
-        </p>
-      </div>
-    </div>
+      <p className="mt-6 text-center text-xs text-slate-500">
+        Remembered your password?{" "}
+        <Link href="/login" className="font-semibold text-[#2EAB6F] hover:underline">
+          Sign In here
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

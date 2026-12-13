@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { AuthInput } from "@/components/auth/AuthInput";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { ApiClientError, apiRequest } from "@/lib/api";
 import { registerSchema } from "@/lib/validation/auth";
 import type { AuthUser } from "@/types/auth";
@@ -54,67 +54,79 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Create your Hours account</h1>
-        <p className="mt-1 text-sm text-slate-600">Start sharing your time and skills</p>
+    <AuthShell
+      title="Create Account"
+      subtitle="Create a new account to get started and enjoy seamless access to our features."
+      backHref="/"
+      backLabel="Back to home"
+    >
+      {error ? (
+        <div
+          role="alert"
+          className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700"
+        >
+          {error}
+        </div>
+      ) : null}
 
-        {error ? (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-            {error}
-          </div>
-        ) : null}
+      <form onSubmit={handleSubmit} className="space-y-3.5">
+        <AuthInput
+          label="Name"
+          icon="user"
+          type="text"
+          autoComplete="name"
+          value={displayName}
+          onChange={(e) => setDisplayName(e.target.value)}
+          placeholder="Name"
+          required
+        />
+        <AuthInput
+          label="Email address"
+          icon="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Email address"
+          required
+        />
+        <AuthInput
+          label="Password"
+          icon="lock"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Password"
+          required
+        />
+        <AuthInput
+          label="Confirm Password"
+          icon="lock"
+          type="password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          placeholder="Confirm Password"
+          required
+        />
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <Input
-            label="Full name"
-            type="text"
-            autoComplete="name"
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-            placeholder="Alex Rivera"
-            required
-          />
-          <Input
-            label="Email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            required
-          />
-          <Input
-            label="Password"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 chars, upper, lower & number"
-            required
-          />
-          <Input
-            label="Confirm password"
-            type="password"
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Repeat your password"
-            required
-          />
+        <button
+          type="submit"
+          disabled={loading}
+          className="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#2EAB6F] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#25945f] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? "Creating account..." : "Create Account"}
+        </button>
+      </form>
 
-          <Button type="submit" loading={loading} className="w-full">
-            Create account
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-indigo-600 hover:text-indigo-500">
-            Sign in
-          </Link>
-        </p>
-      </div>
-    </div>
+      <p className="mt-6 text-center text-xs text-slate-500">
+        Already have an account?{" "}
+        <Link href="/login" className="font-semibold text-[#2EAB6F] hover:underline">
+          Sign In here
+        </Link>
+      </p>
+    </AuthShell>
   );
 }
