@@ -1,0 +1,23 @@
+# Hours — Share Your Time, Get Your Time
+
+> Hours is a skill and service exchange platform where individuals and organizations trade knowledge, mentorship, and practical services using time-based credits.
+
+## Core Concept
+- 1 hour of service shared = time credits earned.
+- Earned credits can be spent on any skill or service offered by other community members.
+- Credits move only after an exchange is completed.
+
+## Key Pages
+- Landing Page: `/`
+- Sign In: `/login`
+- Create Account: `/register`
+- Password Recovery: `/forgot-password`
+- Member Dashboard (authenticated): `/dashboard`
+- Account & Session Settings (authenticated): `/settings`
+
+## API Endpoints (Backend)
+- Health Check: `GET /api/health`
+- Register: `POST /api/auth/register`
+- Login: `POST /api/auth/login`
+- Logout: `POST /api/auth/logout`
+- Current User: `GET /api/auth/me`

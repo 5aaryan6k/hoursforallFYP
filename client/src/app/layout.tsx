@@ -1,20 +1,55 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import "./globals.css";
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#4B42C2",
+};
+
 export const metadata: Metadata = {
-  title: "Hours — Share Your Time, Get Your Time",
+  title: "Hours | Share your time, get your time",
   description:
-    "Hours is a skill and service exchange platform that enables individuals and organizations to exchange knowledge, skills, and services through a credit-based system.",
+    "Hours connects people who have skills to share with people who need them. Help someone, earn time credits, and spend them when you need help yourself.",
+  keywords: [
+    "Hours",
+    "time banking",
+    "skill exchange",
+    "service exchange",
+    "credit-based platform",
+    "community learning",
+  ],
+  openGraph: {
+    title: "Hours | Share your time, get your time",
+    description:
+      "Exchange skills, mentorship, and practical services through a transparent time-credit system.",
+    type: "website",
+    siteName: "Hours",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hours | Share your time, get your time",
+    description:
+      "Your time has value. Share it, earn it, use it.",
+  },
+  alternates: {
+    types: {
+      "text/plain": "/llms.txt",
+    },
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+    <html lang="en" className="scroll-smooth">
+      <body className="flex min-h-screen flex-col overflow-x-hidden bg-[#FDFBF7] font-sans text-slate-900 antialiased">
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main id="top" className="flex-1">
+          {children}
+        </main>
         <Footer />
       </body>
     </html>
