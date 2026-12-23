@@ -36,3 +36,9 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# agents
+task.md
+skills.md
+council.md
+
