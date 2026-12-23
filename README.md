@@ -169,12 +169,37 @@ npm run dev
 - `npm run lint` — Run ESLint
 - `npm run typecheck` — Run `tsc --noEmit`
 
-## Authentication Functionality
+## Userflow, Authflow & Auth Guidelines
 
-- Passwords are hashed using `crypto.scrypt` with a per-password 16-byte random salt and verified with `crypto.timingSafeEqual`.
-- Session tokens are generated via `crypto.randomBytes(32)` and stored as SHA-256 hashes in the `Session` table.
-- Sessions are delivered via `HttpOnly`, `SameSite=Lax` cookies (`Secure` in production).
-- Protected frontend routes under `(user)` verify the active session and redirect unauthenticated visitors to `/login`.
+### 1. Userflow (Guest vs. Authenticated)
+- **Guest Users (Not Logged In)**:
+  - Can access **only** public and guest-only routes:
+    - Landing page (`/`)
+    - Sign in (`/login`), Sign up (`/register`), Password recovery (`/forgot-password`, `/reset-password`)
+    - Public footer guideline pages (`/guidelines`, `/trust-safety`, `/terms`, `/privacy`)
+  - Attempting to visit any protected route (`/dashboard`, `/marketplace`, `/services`, `/bookings`, `/wallet`, `/profile`, `/settings`) automatically redirects to `/login`.
+- **Authenticated Users (Logged In)**:
+  - Gain access to all core feature pages (each on its own dedicated route):
+    - `/dashboard` — Overview & quick stats
+    - `/marketplace` — Browse, search, filter, and request services
+    - `/services` — Create, publish, and manage your own service listings
+    - `/bookings` — Accept, reject, cancel, complete, and review bookings
+    - `/wallet` — Available/locked credits and auditable transaction ledger
+    - `/profile` — Personal details, interests, and offered/wanted skills
+    - `/settings` — Password change and active session management
+
+### 2. Authflow
+1. **Registration (`POST /api/auth/register`)**: Validates input with Zod, hashes password with `scrypt`, creates `User` + `UserProfile` + `CreditWallet` (5 welcome credits) inside a DB transaction, creates a `Session`, and sets an `HttpOnly` session cookie.
+2. **Login (`POST /api/auth/login`)**: Verifies credentials with `crypto.timingSafeEqual`, checks account status (`ACTIVE`, not deleted), creates a `Session`, and sets the `HttpOnly` cookie.
+3. **Single-Active-Session Enforcement**: When a user is already logged in with an active session, both the UI (`GuestOnlyRoute` redirecting `/login` and `/register` to `/dashboard`) and the backend (`403 Forbidden` on `POST /api/auth/login` and `POST /api/auth/register`) block logging into or creating another account until the user logs out.
+4. **Logout (`POST /api/auth/logout`, `POST /api/auth/logout-all`, `DELETE /api/auth/sessions/:sessionId`)**: Revokes the session in MySQL and clears the session cookie, returning the user to guest state.
+
+### 3. Auth Guidelines
+- Passwords must be at least 8 characters and include uppercase, lowercase, and numeric characters.
+- Passwords are hashed using `crypto.scrypt` with a 16-byte random salt per password.
+- Session tokens are generated with `crypto.randomBytes(32)` and stored exclusively as SHA-256 hashes in the `Session` table.
+- Session cookies use `HttpOnly`, `SameSite=Lax`, and `Secure` (in production).
+- Rate limiting is enforced on `/api/auth/register`, `/api/auth/login`, `/api/auth/forgot-password`, `/api/auth/reset-password`, and `/api/auth/verify-email`.
 
 ## Development Roadmap
 
