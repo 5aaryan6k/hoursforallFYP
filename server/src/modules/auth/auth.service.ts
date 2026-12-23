@@ -77,6 +77,7 @@ export const authService = {
       user,
       sessionToken: rawToken,
       expiresAt,
+      ...(env.NODE_ENV !== "production" ? { verificationToken: verification.rawToken } : {}),
     };
   },
 
@@ -149,6 +150,10 @@ export const authService = {
 
   async listSessions(userId: string) {
     return authRepository.listUserSessions(userId);
+  },
+
+  async revokeSession(userId: string, sessionId: string): Promise<void> {
+    await authRepository.deleteUserSessionById(userId, sessionId);
   },
 
   async changePassword(userId: string, input: ChangePasswordInput): Promise<void> {

@@ -25,6 +25,7 @@ authRouter.post("/logout", requireAuth, authController.logout);
 authRouter.post("/logout-all", requireAuth, authController.logoutAll);
 authRouter.get("/me", requireAuth, authController.me);
 authRouter.get("/sessions", requireAuth, authController.sessions);
+authRouter.delete("/sessions/:sessionId", requireAuth, authController.revokeSession);
 authRouter.post("/change-password", requireAuth, validateBody(changePasswordSchema), authController.changePassword);
 authRouter.post("/forgot-password", authRateLimiter, validateBody(forgotPasswordSchema), authController.forgotPassword);
 authRouter.post("/reset-password", authRateLimiter, validateBody(resetPasswordSchema), authController.resetPassword);

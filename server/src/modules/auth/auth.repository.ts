@@ -1,4 +1,4 @@
-import { AccountStatus, type Prisma } from "@prisma/client";
+import { AccountStatus, CreditTransactionType, type Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma.js";
 
 const userSelect = {
@@ -42,18 +42,50 @@ export const authRepository = {
     });
   },
 
-  createUserWithProfile(data: { email: string; passwordHash: string; displayName: string }) {
-    return prisma.user.create({
-      data: {
-        email: data.email,
-        passwordHash: data.passwordHash,
-        profile: {
-          create: {
-            displayName: data.displayName,
+  async createUserWithProfile(data: { email: string; passwordHash: string; displayName: string }) {
+    return prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          email: data.email,
+          passwordHash: data.passwordHash,
+          profile: {
+            create: {
+              displayName: data.displayName,
+            },
+          },
+          wallet: {
+            create: {
+              availableCredits: 5,
+              lockedCredits: 0,
+              totalEarned: 5,
+              totalSpent: 0,
+            },
           },
         },
-      },
-      select: userSelect,
+        select: {
+          ...userSelect,
+          wallet: { select: { id: true } },
+        },
+      });
+
+      if (user.wallet) {
+        await tx.creditTransaction.create({
+          data: {
+            walletId: user.wallet.id,
+            userId: user.id,
+            type: CreditTransactionType.INITIAL_ALLOCATION,
+            amount: 5,
+            balanceAfter: 5,
+            lockedAfter: 0,
+            idempotencyKey: `welcome-${user.id}`,
+            referenceType: "SYSTEM",
+            note: "Initial welcome credit allocation",
+          },
+        });
+      }
+
+      const { wallet: _w, ...safeUser } = user;
+      return safeUser;
     });
   },
 
@@ -86,6 +118,21 @@ export const authRepository = {
   deleteSessionById(sessionId: string) {
     return prisma.session.deleteMany({
       where: { id: sessionId },
+    });
+  },
+
+  deleteUserSessionById(userId: string, sessionId: string) {
+    return prisma.session.deleteMany({
+      where: { id: sessionId, userId },
+    });
+  },
+
+  deleteExpiredUserSessions(userId: string) {
+    return prisma.session.deleteMany({
+      where: {
+        userId,
+        expiresAt: { lte: new Date() },
+      },
     });
   },
 

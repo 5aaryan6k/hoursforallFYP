@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { env } from "../../config/env.js";
+import { ForbiddenError } from "../../lib/errors.js";
 import { authService } from "./auth.service.js";
 import type {
   ChangePasswordInput,
@@ -36,19 +37,36 @@ function extractSessionMeta(req: Request) {
   };
 }
 
+async function ensureNotAlreadySignedIn(req: Request): Promise<void> {
+  const existingToken = req.cookies?.[env.COOKIE_NAME] as string | undefined;
+  if (!existingToken) return;
+
+  const activeSession = await authService.validateSession(existingToken);
+  if (activeSession) {
+    throw new ForbiddenError(
+      "You are already signed in. Please log out before signing in to another account."
+    );
+  }
+}
+
 export const authController = {
   async register(req: Request, res: Response): Promise<void> {
+    await ensureNotAlreadySignedIn(req);
     const body = req.body as RegisterInput;
     const result = await authService.register(body, extractSessionMeta(req));
     setSessionCookie(res, result.sessionToken, result.expiresAt);
 
     res.status(201).json({
       success: true,
-      data: { user: result.user },
+      data: {
+        user: result.user,
+        ...(result.verificationToken ? { verificationToken: result.verificationToken } : {}),
+      },
     });
   },
 
   async login(req: Request, res: Response): Promise<void> {
+    await ensureNotAlreadySignedIn(req);
     const body = req.body as LoginInput;
     const result = await authService.login(body, extractSessionMeta(req));
     setSessionCookie(res, result.sessionToken, result.expiresAt);
@@ -96,6 +114,18 @@ export const authController = {
         sessions,
         currentSessionId: req.sessionId,
       },
+    });
+  },
+
+  async revokeSession(req: Request, res: Response): Promise<void> {
+    const sessionId = String(req.params.sessionId ?? "");
+    await authService.revokeSession(req.user!.id, sessionId);
+    if (sessionId === req.sessionId) {
+      clearSessionCookie(res);
+    }
+    res.status(200).json({
+      success: true,
+      data: { message: "Session revoked" },
     });
   },
 
