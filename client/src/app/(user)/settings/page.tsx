@@ -74,6 +74,21 @@ export default function SettingsPage() {
     router.refresh();
   }
 
+  async function handleRevokeSession(sessionId: string) {
+    setError(null);
+    try {
+      await apiRequest<{ message: string }>(`/auth/sessions/${sessionId}`, { method: "DELETE" });
+      if (sessionId === currentSessionId) {
+        router.push("/login");
+        router.refresh();
+        return;
+      }
+      setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Failed to revoke session");
+    }
+  }
+
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-12 sm:px-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -134,7 +149,7 @@ export default function SettingsPage() {
 
         <ul className="mt-6 divide-y divide-slate-200">
           {sessions.map((session) => (
-            <li key={session.id} className="flex items-center justify-between py-3 text-sm">
+            <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div>
                 <p className="font-medium text-slate-800">
                   {session.userAgent ?? "Unknown device"}
@@ -148,6 +163,9 @@ export default function SettingsPage() {
                   IP: {session.ipAddress ?? "N/A"} · Expires {new Date(session.expiresAt).toLocaleDateString()}
                 </p>
               </div>
+              <Button variant="outline" onClick={() => void handleRevokeSession(session.id)}>
+                Revoke
+              </Button>
             </li>
           ))}
         </ul>

@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthInput } from "@/components/auth/AuthInput";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { useAuth } from "@/hooks/useAuth";
 import { ApiClientError, apiRequest } from "@/lib/api";
 import { registerSchema } from "@/lib/validation/auth";
 import type { AuthUser } from "@/types/auth";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { refresh } = useAuth();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -44,6 +46,7 @@ export default function RegisterPage() {
           password: parsed.data.password,
         }),
       });
+      await refresh();
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
