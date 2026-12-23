@@ -20,10 +20,12 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   }
 
   const data = parsed.data;
+  if (data.NODE_ENV !== "test" && !data.DATABASE_URL) {
+    throw new Error(
+      "DATABASE_URL is not set. Copy hours/server/.env.example to hours/server/.env and set your MySQL connection string."
+    );
+  }
   if (data.NODE_ENV === "production") {
-    if (!data.DATABASE_URL) {
-      throw new Error("DATABASE_URL is required in production.");
-    }
     if (data.SESSION_SECRET.startsWith("dev-only-")) {
       throw new Error("SESSION_SECRET must be set to a strong secret in production.");
     }

@@ -12,13 +12,26 @@ interface RateLimitOptions {
 }
 
 /**
- * Simple in-memory fixed-window rate limiter keyed by client IP and route.
+ * In-memory fixed-window rate limiter keyed by client IP and route,
+ * with bounded map pruning to prevent unbounded memory growth.
  */
 export function createRateLimiter({ windowMs, maxRequests }: RateLimitOptions) {
   const store = new Map<string, RateLimitEntry>();
 
+  function pruneExpired(now: number): void {
+    for (const [key, entry] of store.entries()) {
+      if (entry.resetAt <= now) {
+        store.delete(key);
+      }
+    }
+  }
+
   return (req: Request, res: Response, next: NextFunction): void => {
     const now = Date.now();
+    if (store.size > 5000) {
+      pruneExpired(now);
+    }
+
     const key = `${req.ip ?? "unknown"}:${req.baseUrl}${req.path}`;
     const existing = store.get(key);
 
