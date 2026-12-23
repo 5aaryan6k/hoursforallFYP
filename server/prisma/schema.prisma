@@ -18,6 +18,41 @@ enum AccountStatus {
   DELETED
 }
 
+enum SkillDirection {
+  OFFERED
+  WANTED
+}
+
+enum ProficiencyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum ServiceStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CreditTransactionType {
+  INITIAL_ALLOCATION
+  LOCK
+  RELEASE
+  REFUND
+  ADJUSTMENT
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  COMPLETED
+  DISPUTED
+}
+
 model User {
   id            String        @id @default(cuid())
   email         String        @unique
@@ -30,6 +65,14 @@ model User {
   deletedAt     DateTime?
 
   profile             UserProfile?
+  skills              UserSkill[]
+  services            Service[]
+  wallet              CreditWallet?
+  creditTransactions  CreditTransaction[]
+  requestedBookings   Booking[]            @relation("RequesterBookings")
+  providedBookings    Booking[]            @relation("ProviderBookings")
+  reviewsGiven        Review[]             @relation("ReviewsGiven")
+  reviewsReceived     Review[]             @relation("ReviewsReceived")
   sessions            Session[]
   verificationTokens  VerificationToken[]
   passwordResetTokens PasswordResetToken[]
@@ -46,10 +89,137 @@ model UserProfile {
   bio         String?  @db.Text
   avatarUrl   String?  @db.VarChar(500)
   location    String?  @db.VarChar(120)
+  interests   String?  @db.Text
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserSkill {
+  id          String           @id @default(cuid())
+  userId      String
+  name        String           @db.VarChar(80)
+  direction   SkillDirection   @default(OFFERED)
+  proficiency ProficiencyLevel @default(INTERMEDIATE)
+  experience  String?          @db.VarChar(255)
+  createdAt   DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name, direction])
+  @@index([userId])
+  @@index([name])
+}
+
+model ServiceCategory {
+  id          String    @id @default(cuid())
+  slug        String    @unique @db.VarChar(60)
+  name        String    @unique @db.VarChar(80)
+  description String?   @db.VarChar(255)
+  services    Service[]
+}
+
+model Service {
+  id              String        @id @default(cuid())
+  providerId      String
+  categoryId      String
+  title           String        @db.VarChar(140)
+  description     String        @db.Text
+  requirements    String?       @db.Text
+  creditValue     Int
+  durationMinutes Int           @default(60)
+  availability    String?       @db.VarChar(255)
+  status          ServiceStatus @default(PUBLISHED)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+
+  provider User            @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  category ServiceCategory @relation(fields: [categoryId], references: [id])
+  bookings Booking[]
+
+  @@index([providerId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([creditValue])
+}
+
+model CreditWallet {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  availableCredits Int      @default(0)
+  lockedCredits    Int      @default(0)
+  totalEarned      Int      @default(0)
+  totalSpent       Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions CreditTransaction[]
+}
+
+model CreditTransaction {
+  id             String                @id @default(cuid())
+  walletId       String
+  userId         String
+  type           CreditTransactionType
+  amount         Int
+  balanceAfter   Int
+  lockedAfter    Int
+  idempotencyKey String                @unique @db.VarChar(128)
+  referenceType  String?               @db.VarChar(60)
+  referenceId    String?               @db.VarChar(64)
+  note           String?               @db.VarChar(255)
+  createdAt      DateTime              @default(now())
+
+  wallet CreditWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, createdAt])
+  @@index([userId, createdAt])
+  @@index([referenceType, referenceId])
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  serviceId       String
+  requesterId     String
+  providerId      String
+  agreedCredits   Int
+  scheduledFor    DateTime?
+  message         String?       @db.Text
+  status          BookingStatus @default(PENDING)
+  completedAt     DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  service   Service  @relation(fields: [serviceId], references: [id])
+  requester User     @relation("RequesterBookings", fields: [requesterId], references: [id])
+  provider  User     @relation("ProviderBookings", fields: [providerId], references: [id])
+  reviews   Review[]
+
+  @@index([requesterId, status])
+  @@index([providerId, status])
+  @@index([serviceId])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  bookingId  String
+  reviewerId String
+  revieweeId String
+  rating     Int
+  comment    String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  booking  Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  reviewer User    @relation("ReviewsGiven", fields: [reviewerId], references: [id])
+  reviewee User    @relation("ReviewsReceived", fields: [revieweeId], references: [id])
+
+  @@unique([bookingId, reviewerId])
+  @@index([revieweeId])
 }
 
 model Session {
