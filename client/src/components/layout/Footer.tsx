@@ -4,33 +4,33 @@ const footerColumns = [
   {
     title: "Explore",
     links: [
-      { label: "Browse services", href: "/#browse" },
+      { label: "Home", href: "/" },
       { label: "How it works", href: "/#how" },
       { label: "Credit system", href: "/#credits" },
     ],
   },
   {
-    title: "For providers",
+    title: "Guidelines",
     links: [
-      { label: "Become a provider", href: "/register" },
-      { label: "Community guidelines", href: "/#why" },
-      { label: "Trust and safety", href: "/#faq" },
-    ],
-  },
-  {
-    title: "Support",
-    links: [
-      { label: "Help center", href: "/#faq" },
+      { label: "Community guidelines", href: "/guidelines" },
+      { label: "Trust and safety", href: "/trust-safety" },
       { label: "FAQs", href: "/#faq" },
-      { label: "Sign in", href: "/login" },
     ],
   },
   {
-    title: "Platform",
+    title: "Account",
     links: [
-      { label: "About Hours", href: "/#why" },
-      { label: "AI & LLM guide", href: "/llms.txt" },
+      { label: "Sign in", href: "/login" },
       { label: "Create account", href: "/register" },
+      { label: "Forgot password", href: "/forgot-password" },
+    ],
+  },
+  {
+    title: "Legal & Info",
+    links: [
+      { label: "Terms of service", href: "/terms" },
+      { label: "Privacy policy", href: "/privacy" },
+      { label: "AI & LLM guide", href: "/llms.txt" },
     ],
   },
 ];
