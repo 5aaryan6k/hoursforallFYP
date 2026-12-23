@@ -13,13 +13,26 @@ coverage/
 
 # Environment & Secrets
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
 *.pem
 *.key
 *.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials*.json
+service-account*.json
+secrets/
+private/
+
+# Personal Documents & Local Backups
+*.pdf
+*.sqlite
+*.db
+*.dump
+*.bak
 
 # Logs
 logs/
