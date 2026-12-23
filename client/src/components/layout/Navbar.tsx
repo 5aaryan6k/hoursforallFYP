@@ -6,12 +6,20 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/Button";
 
-const navLinks = [
+const publicLinks = [
   { href: "/#how", label: "How it works" },
   { href: "/#browse", label: "Browse services" },
   { href: "/#credits", label: "Credits" },
-  { href: "/#why", label: "About" },
   { href: "/#faq", label: "FAQ" },
+];
+
+const appLinks = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/marketplace", label: "Marketplace" },
+  { href: "/services", label: "My Services" },
+  { href: "/bookings", label: "Bookings" },
+  { href: "/wallet", label: "Wallet" },
+  { href: "/profile", label: "Profile" },
 ];
 
 export function Navbar() {
@@ -26,19 +34,21 @@ export function Navbar() {
     router.refresh();
   }
 
+  const navItems = user ? appLinks : publicLinks;
+
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#FDFBF7]/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link
-          href="/"
+          href={user ? "/dashboard" : "/"}
           className="font-serif text-2xl font-bold tracking-tight text-slate-900"
           aria-label="Hours Home"
         >
           Hours<span className="text-[#4B42C2]">.</span>
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary navigation">
-          {navLinks.map((item) => (
+        <nav className="hidden items-center gap-5 md:flex" aria-label="Primary navigation">
+          {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -54,12 +64,6 @@ export function Navbar() {
             <span className="text-xs text-slate-400">Checking session...</span>
           ) : user ? (
             <>
-              <Link
-                href="/dashboard"
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
-              >
-                Dashboard
-              </Link>
               <Link
                 href="/settings"
                 className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
@@ -108,7 +112,7 @@ export function Navbar() {
           className="border-t border-slate-200 bg-[#FDFBF7] px-4 py-4 md:hidden"
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-            {navLinks.map((item) => (
+            {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -123,13 +127,6 @@ export function Navbar() {
           <div className="mt-4 flex flex-col gap-2 border-t border-slate-200 pt-4">
             {user ? (
               <>
-                <Link
-                  href="/dashboard"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800"
-                >
-                  Dashboard
-                </Link>
                 <Link
                   href="/settings"
                   onClick={() => setMenuOpen(false)}
