@@ -1,6 +1,6 @@
-# Hours — Share Your Time, Get Your Time
+# Hoursforall - Share Your Time, Get Your Time
 
-Hours is a skill and service exchange platform that enables individuals and organizations to exchange knowledge, skills, and services through a credit-based system.
+HFA is a skill and service exchange platform that enables individuals and organizations to exchange knowledge, skills, and services through a credit-based system.
 
 ## Project Objectives
 
